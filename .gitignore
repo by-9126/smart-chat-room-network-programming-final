@@ -1,0 +1,11 @@
+target/
+tools/
+.env
+*.pkl
+*.log
+.idea/
+.vscode/
+__pycache__/
+.pytest_cache/
+ai-service/data/source/
+ai-service/models/*.joblib
