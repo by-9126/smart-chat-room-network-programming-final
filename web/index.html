@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172332">
+  <title>Smart Chat Room</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app-frame">
+    <section id="auth" class="auth-page">
+      <div class="auth-story">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">s</span><span>smart chat</span></div>
+        <div class="story-copy"><p class="kicker">PHÒNG CHAT THỜI GIAN THỰC</p><h1>Mỗi nhóm có<br>một cuộc trò chuyện riêng.</h1><p>Đăng nhập để tiếp tục kết nối với phòng của bạn.</p></div>
+        <p class="story-foot">TCP · WebSocket · MySQL</p>
+      </div>
+      <div class="auth-form-wrap">
+        <form id="auth-form" class="auth-form">
+          <h2>Chào bạn</h2><p class="muted">Đăng nhập hoặc tạo tài khoản mới.</p>
+          <label for="username">Tên người dùng</label>
+          <input id="username" minlength="3" maxlength="32" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}" placeholder="vd. linh_nguyen">
+          <label for="password">Mật khẩu</label>
+          <input id="password" type="password" minlength="8" maxlength="64" autocomplete="current-password" required placeholder="Ít nhất 8 ký tự">
+          <div class="auth-actions"><button type="submit" class="button primary">Đăng nhập</button><button type="button" class="button quiet" id="register">Tạo tài khoản</button></div>
+          <p id="auth-notice" class="notice" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="chat" class="chat-app hidden" aria-label="Ứng dụng chat">
+      <aside class="room-rail">
+        <header class="rail-head"><div class="brand"><span class="brand-mark" aria-hidden="true">s</span><span>smart chat</span></div><span id="connection" class="connection"><i></i><span>Đang kết nối</span></span></header>
+        <div class="rail-label"><span>PHÒNG CỦA BẠN</span><button id="refresh" class="icon-button" title="Tải lại phòng" aria-label="Tải lại phòng">↻</button></div>
+        <ul id="rooms" class="room-list" aria-label="Danh sách phòng"></ul>
+        <form id="create-form" class="create-room"><label for="room-name">Tạo phòng mới</label><div class="input-action"><input id="room-name" maxlength="64" placeholder="Tên phòng" required><button class="add-button" aria-label="Tạo phòng">+</button></div></form>
+        <div class="rail-bottom"><span class="avatar" id="user-avatar">?</span><span id="current-user" class="current-user">Chưa đăng nhập</span><button id="logout" class="icon-button" title="Đăng xuất" aria-label="Đăng xuất">↪</button></div>
+      </aside>
+
+      <section class="conversation" aria-label="Cuộc trò chuyện">
+        <header class="conversation-head"><div><p class="kicker">PHÒNG ĐANG MỞ</p><h2 id="room-title">Chọn một phòng</h2></div><div class="conversation-actions"><label class="sr-only" for="translate-target">Ngôn ngữ dịch</label><select id="translate-target" class="target-select" disabled><option value="vi">Tiếng Việt</option><option value="en">English</option></select><button id="summary" type="button" class="button quiet small" disabled>Tóm tắt</button><button id="leave" type="button" class="button quiet small hidden">Rời phòng</button></div></header>
+        <div class="message-scroller" id="message-scroller">
+          <button id="load-older" class="load-older hidden">Tải tin cũ hơn</button>
+          <div id="empty-state" class="empty-state"><span class="empty-glyph" aria-hidden="true">↗</span><h3>Chọn một phòng để bắt đầu</h3><p>Tin nhắn và thành viên sẽ xuất hiện tại đây.</p></div>
+          <ol id="messages" class="messages" aria-live="polite" aria-relevant="additions text"></ol>
+        </div>
+        <form id="chat-form" class="composer"><label class="sr-only" for="content">Tin nhắn</label><textarea id="content" rows="1" maxlength="4096" placeholder="Chọn phòng trước khi gửi tin nhắn" disabled required></textarea><button id="send" class="send-button" aria-label="Gửi tin nhắn" disabled>Gửi <span aria-hidden="true">↗</span></button></form>
+        <p id="chat-notice" class="chat-notice" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="people-panel"><div class="people-head"><h2>Đang trực tuyến</h2><span id="online-count" class="count">0</span></div><ul id="online-users" class="people-list"></ul><p id="people-hint" class="people-hint">Thành viên sẽ hiện khi bạn vào phòng.</p></aside>
+    </section>
+  </main>
+  <dialog id="summary-dialog" class="summary-dialog"><div class="summary-dialog-head"><h2>Tóm tắt cuộc trò chuyện</h2><button id="close-summary" type="button" class="button quiet small">Đóng</button></div><p id="summary-text" class="summary-text"></p></dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>
