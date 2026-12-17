@@ -1,0 +1,77 @@
+{
+  "model_version": "2ca8f2ca79b0",
+  "dataset": {
+    "repository": "Heliosoph/Jigsaw-Toxic-Comments",
+    "revision": "main",
+    "source_url": "https://huggingface.co/datasets/Heliosoph/Jigsaw-Toxic-Comments/resolve/main/train.csv.gz",
+    "license": "CC0-1.0 dataset; Wikipedia source comments CC BY-SA 3.0",
+    "input_file": "train.csv.gz",
+    "sha256": "d27aedebd2e31e3203e667e5d162a17f14ae04a6e55a5894798a7d1902f4bbe5",
+    "source_rows": 159571,
+    "blank_rows": 0,
+    "exact_normalized_duplicates_removed": 258,
+    "usable_rows": 159313,
+    "clean": 144066,
+    "toxic": 15247,
+    "split_rows": {
+      "train": 111519,
+      "validation": 23897,
+      "test": 23897
+    },
+    "split_label_counts": {
+      "train": {
+        "clean": 100846,
+        "toxic": 10673
+      },
+      "validation": {
+        "clean": 21610,
+        "toxic": 2287
+      },
+      "test": {
+        "clean": 21610,
+        "toxic": 2287
+      }
+    },
+    "random_seed": 42,
+    "label_definition": "toxic=1; clean=0; Jigsaw toxic flag used as binary target"
+  },
+  "pipeline": {
+    "vectorizer": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_features": 80000,
+      "sublinear_tf": true
+    },
+    "classifier": {
+      "C": 4.0,
+      "max_iter": 1000,
+      "class_weight": "balanced",
+      "solver": "liblinear"
+    }
+  },
+  "threshold": 0.6935526285917255,
+  "validation_metrics_at_threshold": {
+    "validation_f1": 0.7798372513562386,
+    "validation_precision": 0.8072063640617688,
+    "validation_recall": 0.7542632269348492
+  },
+  "test_metrics": {
+    "accuracy": 0.9578189730928568,
+    "precision": 0.8084901109503135,
+    "recall": 0.7328377787494534,
+    "f1": 0.7688073394495413,
+    "confusion_matrix_labels_0_1": [
+      [
+        21213,
+        397
+      ],
+      [
+        611,
+        1676
+      ]
+    ]
+  }
+}
