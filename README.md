@@ -24,11 +24,13 @@ Tài liệu thiết kế nằm ở `../.agent/` (PROJECT_PLAN, ARCHITECTURE, PRO
 - DB kết nối `sslMode=DISABLED` vì MySQL chạy loopback; triển khai thật cần TLS.
 
 ## Yêu cầu
-- JDK 21, MySQL 8, Python 3.12. Maven bản portable nằm ở `tools/` (không commit; tải lại từ Maven Central nếu thiếu: `apache-maven-3.9.9-bin.zip`).
+- JDK 25 LTS, MySQL 8, Python 3.12. Maven bản portable nằm ở `tools/` (không commit; tải lại từ Maven Central nếu thiếu: `apache-maven-3.9.9-bin.zip`).
 - Sao chép `.env.example` → `.env` và điền `DB_PASSWORD`.
 
+- Các script PowerShell ưu tiên JDK 25 trong `tools/jdk-25` hoặc thư mục có số phiên bản như `tools/jdk-25.0.5.1`. Nếu thiếu, script dùng `JAVA_HOME` rồi mới tìm `javac` trên `PATH`.
+
 ### Clone sạch và chạy lại
-1. Cài JDK 21, MySQL 8, Python 3.12 và Maven 3.9.9; nếu dùng script repo, đặt Maven tại `tools/apache-maven-3.9.9/`.
+1. Cài JDK 25 LTS, MySQL 8, Python 3.12 và Maven 3.9.9; nếu dùng script repo, đặt Maven tại `tools/apache-maven-3.9.9/`.
 2. `git clone` repo rồi vào `smart-chat`; sao chép `.env.example` thành `.env`, chỉnh `DB_URL`, `DB_USER`, `DB_PASSWORD` cho MySQL local. Không commit `.env`.
 3. Chạy `scripts/test.ps1` (DAO tests cần MySQL), sau đó `scripts/build.ps1`.
 4. Trong `ai-service`, cài `requirements.txt`, tải dataset hợp lệ và chạy `train_model.py`; model/data nằm local và bị ignore.

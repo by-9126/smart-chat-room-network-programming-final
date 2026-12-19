@@ -3,55 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#172332">
-  <title>Smart Chat Room</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Smart Chat</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main class="app-frame">
-    <section id="auth" class="auth-page">
-      <div class="auth-story">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">s</span><span>smart chat</span></div>
-        <div class="story-copy"><p class="kicker">PHÒNG CHAT THỜI GIAN THỰC</p><h1>Mỗi nhóm có<br>một cuộc trò chuyện riêng.</h1><p>Đăng nhập để tiếp tục kết nối với phòng của bạn.</p></div>
-        <p class="story-foot">TCP · WebSocket · MySQL</p>
-      </div>
-      <div class="auth-form-wrap">
-        <form id="auth-form" class="auth-form">
-          <h2>Chào bạn</h2><p class="muted">Đăng nhập hoặc tạo tài khoản mới.</p>
-          <label for="username">Tên người dùng</label>
-          <input id="username" minlength="3" maxlength="32" autocomplete="username" required pattern="[A-Za-z0-9_]{3,32}" placeholder="vd. linh_nguyen">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 40 40">
+      <path fill="#6452ef" stroke="none" d="M2 19a18 17 0 1 1 10 15L3 37l2-9Q2 24 2 19"/>
+      <path d="M12 20q8 12 16 0" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+  </svg>
+  <main>
+    <section id="auth">
+      <div class="login">
+        <div class="brand" translate="no"><svg aria-hidden="true"><use href="#logo"/></svg>Smart Chat</div>
+        <form id="auth-form">
+          <h1>Chào bạn trở lại!</h1>
+          <p class="muted" id="intro">Đăng nhập để tiếp tục trò chuyện.</p>
+          <label for="username">Tên đăng nhập</label>
+          <div class="field">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg>
+            <input id="username" name="username" minlength="3" maxlength="32" autocomplete="username" spellcheck="false" required pattern="[A-Za-z0-9_]{3,32}" title="Dùng 3–32 chữ cái không dấu, chữ số hoặc dấu gạch dưới" placeholder="Nhập tên đăng nhập…">
+          </div>
           <label for="password">Mật khẩu</label>
-          <input id="password" type="password" minlength="8" maxlength="64" autocomplete="current-password" required placeholder="Ít nhất 8 ký tự">
-          <div class="auth-actions"><button type="submit" class="button primary">Đăng nhập</button><button type="button" class="button quiet" id="register">Tạo tài khoản</button></div>
-          <p id="auth-notice" class="notice" role="status" aria-live="polite"></p>
+          <div class="field">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+            <input id="password" name="password" type="password" minlength="8" maxlength="64" autocomplete="current-password" required placeholder="Nhập mật khẩu…">
+            <button type="button" id="reveal" aria-label="Hiện mật khẩu" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg></button>
+          </div>
+          <button type="submit" class="primary" id="submit-auth">Đăng nhập</button>
+          <p class="switch"><span>Chưa có tài khoản?</span> <button type="button" id="register">Đăng ký</button></p>
+          <p id="auth-notice" role="status"></p>
         </form>
       </div>
+      <div class="story">
+        <svg class="art" viewBox="0 0 560 405" aria-hidden="true">
+          <defs>
+            <linearGradient id="grape" x2=".6" y2="1"><stop stop-color="#9987ff"/><stop offset=".55" stop-color="#7360fa"/><stop offset="1" stop-color="#5536da"/></linearGradient>
+            <linearGradient id="milk" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".7" stop-color="#fdfbff"/><stop offset="1" stop-color="#dcd5ff"/></linearGradient>
+            <filter id="lift" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="1" dy="18" stdDeviation="15" flood-color="#4829ba" flood-opacity=".24"/></filter>
+            <path id="bubble" d="M-124 0C-124-65-76-98 0-98S124-65 124 0 69 100 0 100Q-19 100-35 97Q-57 118-91 121Q-104 122-98 108L-83 77Q-124 52-124 0Z"/>
+            <path id="spark" d="M0-23Q3-3 19 0Q3 3 0 23Q-3 3-19 0Q-3-3 0-23"/>
+          </defs>
+          <g fill="none" stroke="white" opacity=".78">
+            <ellipse cx="277" cy="209" rx="263" ry="110" transform="rotate(-24 277 209)"/>
+            <ellipse cx="277" cy="209" rx="275" ry="120" transform="rotate(-24 277 209)" stroke-dasharray="3 8"/>
+          </g>
+          <g transform="translate(216 165) rotate(-10)" filter="url(#lift)">
+            <use href="#bubble" fill="#5434cf" y="6"/><use href="#bubble" fill="url(#grape)" stroke="#aa9cff" stroke-width="2"/>
+            <g fill="white"><ellipse cx="-40" cy="-9" rx="8" ry="15"/><ellipse cx="28" cy="-9" rx="8" ry="15"/></g>
+            <path d="M-27 20Q-7 49 15 20" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="translate(357 252) rotate(10) scale(.82)" filter="url(#lift)">
+            <g transform="scale(-1 1)"><use href="#bubble" y="6" fill="#ccc3fb"/><use href="#bubble" fill="url(#milk)" stroke="white" stroke-width="2"/></g>
+            <path d="M-59-3q13-26 26 0M14-3q13-26 26 0M-30 19q21 29 42 0" stroke="#47328a" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <g fill="#ffb5c9"><ellipse cx="-70" cy="17" rx="15" ry="8"/><ellipse cx="54" cy="17" rx="15" ry="8"/></g>
+          </g>
+          <use href="#spark" x="390" y="87" fill="#fff"/><use href="#spark" transform="translate(423 65) scale(.55)" fill="#8067ff"/>
+          <use href="#spark" x="155" y="326" fill="#ffc74a"/><use href="#spark" transform="translate(57 159) scale(.62)" fill="white"/>
+          <circle cx="487" cy="249" r="7" fill="#9480ff"/><circle cx="113" cy="57" r="6" fill="#ffca65"/>
+        </svg>
+        <h2>Một nơi để trò chuyện.</h2>
+        <p>Tạo phòng, kết nối với bạn bè và cùng<br> khám phá trợ lý AI ngay trong chat.</p>
+      </div>
     </section>
-
     <section id="chat" class="chat-app hidden" aria-label="Ứng dụng chat">
+      <a class="skip" href="#conversation">Đến cuộc trò chuyện</a>
       <aside class="room-rail">
-        <header class="rail-head"><div class="brand"><span class="brand-mark" aria-hidden="true">s</span><span>smart chat</span></div><span id="connection" class="connection"><i></i><span>Đang kết nối</span></span></header>
-        <div class="rail-label"><span>PHÒNG CỦA BẠN</span><button id="refresh" class="icon-button" title="Tải lại phòng" aria-label="Tải lại phòng">↻</button></div>
-        <ul id="rooms" class="room-list" aria-label="Danh sách phòng"></ul>
-        <form id="create-form" class="create-room"><label for="room-name">Tạo phòng mới</label><div class="input-action"><input id="room-name" maxlength="64" placeholder="Tên phòng" required><button class="add-button" aria-label="Tạo phòng">+</button></div></form>
-        <div class="rail-bottom"><span class="avatar" id="user-avatar">?</span><span id="current-user" class="current-user">Chưa đăng nhập</span><button id="logout" class="icon-button" title="Đăng xuất" aria-label="Đăng xuất">↪</button></div>
+        <header class="rail-head"><div class="brand" translate="no"><svg aria-hidden="true"><use href="#logo"/></svg>Smart Chat</div></header>
+        <div class="rail-label">Phòng chat<button id="refresh" title="Tải lại phòng" aria-label="Tải lại phòng"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div>
+        <ul id="rooms" aria-label="Danh sách phòng"></ul>
+        <form id="create-form"><label class="sr-only" for="room-name">Tên phòng mới</label><input id="room-name" name="room" autocomplete="off" maxlength="64" placeholder="Tên phòng mới…" required><button class="primary" aria-label="Tạo phòng" title="Tạo phòng">+</button></form>
+        <div class="rail-bottom"><span class="avatar" id="user-avatar"></span><div><strong id="current-user"></strong><span id="connection" role="status"><i></i><span>Đang kết nối…</span></span></div><button id="logout" title="Đăng xuất" aria-label="Đăng xuất"><svg aria-hidden="true"><use href="#exit"/></svg></button></div>
       </aside>
-
-      <section class="conversation" aria-label="Cuộc trò chuyện">
-        <header class="conversation-head"><div><p class="kicker">PHÒNG ĐANG MỞ</p><h2 id="room-title">Chọn một phòng</h2></div><div class="conversation-actions"><label class="sr-only" for="translate-target">Ngôn ngữ dịch</label><select id="translate-target" class="target-select" disabled><option value="vi">Tiếng Việt</option><option value="en">English</option></select><button id="summary" type="button" class="button quiet small" disabled>Tóm tắt</button><button id="leave" type="button" class="button quiet small hidden">Rời phòng</button></div></header>
-        <div class="message-scroller" id="message-scroller">
-          <button id="load-older" class="load-older hidden">Tải tin cũ hơn</button>
-          <div id="empty-state" class="empty-state"><span class="empty-glyph" aria-hidden="true">↗</span><h3>Chọn một phòng để bắt đầu</h3><p>Tin nhắn và thành viên sẽ xuất hiện tại đây.</p></div>
-          <ol id="messages" class="messages" aria-live="polite" aria-relevant="additions text"></ol>
+      <section id="conversation" tabindex="-1" aria-label="Cuộc trò chuyện">
+        <header class="conversation-head"><h1 id="room-title">Chọn một phòng</h1>
+          <div class="actions">
+            <label class="sr-only" for="translate-target">Dịch sang</label><select title="Dịch sang" id="translate-target" disabled><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+            <button id="summary" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v7m-3.5-3.5h7"/></svg>Tóm tắt</button>
+            <button id="leave" class="hidden" title="Rời phòng" aria-label="Rời phòng"><svg aria-hidden="true"><use href="#exit"/></svg></button>
+          </div>
+        </header>
+        <div id="message-scroller">
+          <button id="load-older" class="hidden">Tải tin cũ hơn</button>
+          <div id="empty-state"><svg aria-hidden="true"><use href="#logo"/></svg><h2>Chọn một phòng để bắt đầu</h2><p>Bạn cũng có thể tạo phòng mới.</p></div>
+          <ol id="messages" aria-live="polite" aria-relevant="additions text"></ol>
         </div>
-        <form id="chat-form" class="composer"><label class="sr-only" for="content">Tin nhắn</label><textarea id="content" rows="1" maxlength="4096" placeholder="Chọn phòng trước khi gửi tin nhắn" disabled required></textarea><button id="send" class="send-button" aria-label="Gửi tin nhắn" disabled>Gửi <span aria-hidden="true">↗</span></button></form>
-        <p id="chat-notice" class="chat-notice" role="status" aria-live="polite"></p>
+        <form id="chat-form"><label class="sr-only" for="content">Tin nhắn</label><textarea name="message" autocomplete="off" id="content" rows="1" maxlength="4096" placeholder="Chọn phòng trước khi gửi tin nhắn" disabled required></textarea><button class="primary" id="send" aria-label="Gửi tin nhắn" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></svg></button></form>
+        <p id="chat-notice" role="status"></p>
       </section>
-
-      <aside class="people-panel"><div class="people-head"><h2>Đang trực tuyến</h2><span id="online-count" class="count">0</span></div><ul id="online-users" class="people-list"></ul><p id="people-hint" class="people-hint">Thành viên sẽ hiện khi bạn vào phòng.</p></aside>
+      <aside class="people-panel"><h2>Trực tuyến <span id="online-count">0</span></h2><ul id="online-users"></ul><p id="people-hint">Vào phòng để xem ai đang online.</p></aside>
     </section>
   </main>
-  <dialog id="summary-dialog" class="summary-dialog"><div class="summary-dialog-head"><h2>Tóm tắt cuộc trò chuyện</h2><button id="close-summary" type="button" class="button quiet small">Đóng</button></div><p id="summary-text" class="summary-text"></p></dialog>
+  <dialog id="summary-dialog" aria-labelledby="summary-title"><header><h2 id="summary-title">Tóm tắt cuộc trò chuyện</h2><button id="close-summary">Đóng</button></header><p id="summary-text"></p></dialog>
   <script src="/app.js" defer></script>
 </body>
 </html>

@@ -103,7 +103,7 @@
       const translate = document.createElement('button'); translate.type = 'button'; translate.className = 'translation-action';
       translate.textContent = 'Dịch'; translate.addEventListener('click', async () => {
         if (state.roomId == null) return;
-        translate.disabled = true;
+        translate.disabled = true; translate.textContent = 'Đang dịch…';
         try {
           const result = await request('TRANSLATE', state.roomId, {
             messageId: Number(message.messageId), targetLanguage: $('#translate-target').value
@@ -113,7 +113,7 @@
             translated.classList.remove('hidden');
           }
         } catch (error) { notice(error.message); }
-        finally { translate.disabled = false; }
+        finally { translate.disabled = false; translate.textContent = 'Dịch'; }
       });
       content.append(translated, translate);
     }
@@ -128,7 +128,7 @@
   const loadRooms = async () => {
     const response = await request('LIST_ROOMS'); const list = $('#rooms'); list.replaceChildren();
     const rooms = response.payload.rooms || [];
-    if (!rooms.length) { const empty = document.createElement('li'); empty.className = 'room-empty'; empty.textContent = 'Chưa có phòng. Tạo phòng đầu tiên bên dưới.'; list.append(empty); return; }
+    if (!rooms.length) { const empty = document.createElement('li'); empty.className = 'room-empty'; empty.textContent = 'Chưa có phòng. Hãy tạo phòng đầu tiên.'; list.append(empty); return; }
     for (const room of rooms) {
       const row = document.createElement('li'); row.className = `room-item${room.roomId === state.roomId ? ' active' : ''}`;
       const button = document.createElement('button'); button.className = 'room-button'; button.type = 'button'; button.setAttribute('aria-current', room.roomId === state.roomId ? 'page' : 'false');
@@ -160,6 +160,9 @@
     try {
       await request('JOIN_ROOM', roomId);
       if (state.roomEpoch !== epoch) return;
+      if (state.roomId !== roomId) $('#content').value = '';
+      $('#empty-state h2').textContent = 'Phòng chưa có tin nhắn';
+      $('#empty-state p').textContent = 'Gửi lời chào hoặc hỏi @bot để bắt đầu.';
       state.roomId = roomId; state.beforeId = null; $('#room-title').textContent = name;
       $('#messages').replaceChildren(); $('#empty-state').classList.remove('hidden');
       $('#content').disabled = false; $('#content').placeholder = `Nhắn vào #${name}`; $('#send').disabled = false;
@@ -167,7 +170,7 @@
       $('#leave').classList.remove('hidden'); $('#load-older').classList.add('hidden'); $('#message-scroller').scrollTop = 0;
       await loadHistory(roomId, epoch, null, true); await loadRooms(); await refreshOnline(roomId, epoch);
       clearInterval(state.onlineTimer); state.onlineTimer = setInterval(() => refreshOnline(roomId, epoch), 15000);
-      notice(); $('#content').focus();
+      if (state.roomEpoch === epoch && matchMedia('(pointer:fine)').matches) $('#content').focus();
     } catch (error) { if (state.roomEpoch === epoch) notice(error.message); }
   };
 
@@ -180,23 +183,56 @@
     state.beforeId = response.payload.nextBeforeId;
     $('#load-older').classList.toggle('hidden', !response.payload.hasMore);
     if (response.payload.messages?.length) $('#empty-state').classList.add('hidden');
+    if (replace) scroller.scrollTop = scroller.scrollHeight;
     if (beforeId != null) scroller.scrollTop += scroller.scrollHeight - previousHeight;
   };
 
+  let registering = false;
+  const showPassword = (visible) => {
+    $('#password').type = visible ? 'text' : 'password';
+    $('#reveal').setAttribute('aria-pressed', String(visible));
+  };
+  $('#reveal').addEventListener('click', () => showPassword($('#password').type === 'password'));
+  const setAuthMode = (create) => {
+    registering = create;
+    showPassword(false);
+    $('#auth-form h1').textContent = create ? 'Tạo tài khoản' : 'Chào bạn trở lại!';
+    $('#intro').textContent = create ? 'Tên gồm 3–32 chữ cái không dấu, số hoặc dấu gạch dưới. Mật khẩu tối thiểu 8 ký tự.' : 'Đăng nhập để tiếp tục trò chuyện.';
+    $('#password').autocomplete = create ? 'new-password' : 'current-password';
+    $('#submit-auth').textContent = create ? 'Tạo tài khoản' : 'Đăng nhập';
+    $('.switch span').textContent = create ? 'Đã có tài khoản?' : 'Chưa có tài khoản?';
+    $('#register').textContent = create ? 'Đăng nhập' : 'Đăng ký';
+    notice('', '#auth-notice');
+  };
+  $('#register').addEventListener('click', () => setAuthMode(!registering));
   $('#auth-form').addEventListener('submit', async (event) => {
-    event.preventDefault(); notice('', '#auth-notice');
+    event.preventDefault();
+    const button = $('#submit-auth');
+    if (button.disabled) return;
+    const credentials = { username: $('#username').value, password: $('#password').value };
+    button.disabled = $('#register').disabled = true;
+    button.textContent = registering ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…';
+    notice('', '#auth-notice');
     try {
-      const result = await request('AUTH', null, { username: $('#username').value, password: $('#password').value });
-      state.credentials = { username: $('#username').value, password: $('#password').value };
-      state.user = result.payload; $('#current-user').textContent = state.user.username; $('#user-avatar').textContent = state.user.username.slice(0, 1).toUpperCase();
+      if (registering) {
+        await request('REGISTER', null, credentials);
+        setAuthMode(false);
+        notice('Đã tạo tài khoản. Bạn có thể đăng nhập ngay.', '#auth-notice');
+        return;
+      }
+      const result = await request('AUTH', null, credentials);
+      state.credentials = credentials;
+      state.user = result.payload;
+      $('#current-user').textContent = state.user.username;
+      $('#user-avatar').textContent = state.user.username.slice(0, 1).toUpperCase();
       $('#auth').classList.add('hidden'); $('#chat').classList.remove('hidden');
+      $('#auth-form').reset(); showPassword(false); notice();
       try { await loadRooms(); } catch (error) { notice(error.message); }
     } catch (error) { notice(error.message, '#auth-notice'); }
-  });
-  $('#register').addEventListener('click', async () => {
-    if (!$('#auth-form').reportValidity()) return;
-    try { await request('REGISTER', null, { username: $('#username').value, password: $('#password').value }); notice('Tạo tài khoản xong. Giờ bạn có thể đăng nhập.', '#auth-notice'); }
-    catch (error) { notice(error.message, '#auth-notice'); }
+    finally {
+      button.disabled = $('#register').disabled = false;
+      button.textContent = registering ? 'Tạo tài khoản' : 'Đăng nhập';
+    }
   });
   $('#refresh').addEventListener('click', () => loadRooms().catch((error) => notice(error.message)));
   $('#create-form').addEventListener('submit', async (event) => {
@@ -204,14 +240,20 @@
     try { const response = await request('CREATE_ROOM', null, { name }); $('#room-name').value = ''; await loadRooms(); await joinRoom(response.payload.roomId, name); }
     catch (error) { notice(error.message); }
   });
+  const resetRoom = () => {
+    $('#content').value = '';
+    $('#empty-state h2').textContent = 'Chọn một phòng để bắt đầu';
+    $('#empty-state p').textContent = 'Bạn cũng có thể tạo phòng mới.';
+    $('#messages').replaceChildren(); $('#empty-state').classList.remove('hidden'); $('#room-title').textContent = 'Chọn một phòng';
+    $('#content').disabled = true; $('#content').placeholder = 'Chọn phòng trước khi gửi tin nhắn'; $('#send').disabled = true;
+    $('#summary').disabled = true; $('#translate-target').disabled = true;
+    $('#leave').classList.add('hidden'); $('#load-older').classList.add('hidden'); renderOnline([]);
+  };
   $('#leave').addEventListener('click', async () => {
     if (state.roomId == null) return;
     const roomId = state.roomId; ++state.roomEpoch;
     try { await request('LEAVE_ROOM', roomId); state.roomId = null; state.beforeId = null; clearInterval(state.onlineTimer);
-      $('#messages').replaceChildren(); $('#empty-state').classList.remove('hidden'); $('#room-title').textContent = 'Chọn một phòng';
-      $('#content').disabled = true; $('#content').placeholder = 'Chọn phòng trước khi gửi tin nhắn'; $('#send').disabled = true;
-      $('#summary').disabled = true; $('#translate-target').disabled = true;
-      $('#leave').classList.add('hidden'); $('#load-older').classList.add('hidden'); renderOnline([]); await loadRooms(); notice();
+      resetRoom(); await loadRooms(); notice();
     } catch (error) { notice(error.message); }
   });
   $('#load-older').addEventListener('click', async () => {
@@ -221,9 +263,9 @@
   });
   $('#chat-form').addEventListener('submit', async (event) => {
     event.preventDefault(); const content = $('#content').value;
-    if (!content.trim() || state.roomId == null) return;
+    if ($('#send').disabled || !content.trim() || state.roomId == null) return;
     $('#send').disabled = true;
-    try { await request('CHAT', state.roomId, { content }); $('#content').value = ''; notice(); }
+    try { await request('CHAT', state.roomId, { content }); if ($('#content').value === content) $('#content').value = ''; notice(); }
     catch (error) { notice(error.message); }
     finally { $('#send').disabled = state.roomId == null; }
   });
@@ -239,7 +281,7 @@
   });
   $('#close-summary').addEventListener('click', () => $('#summary-dialog').close());
   $('#content').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('#chat-form').requestSubmit(); }
+    if (!event.isComposing && event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('#chat-form').requestSubmit(); }
   });
   $('#logout').addEventListener('click', async () => {
     try { await request('LOGOUT'); } catch { /* the server may already have disconnected */ }
@@ -250,7 +292,8 @@
     clearInterval(state.onlineTimer);
     if ($('#summary-dialog').open) $('#summary-dialog').close();
     $('#chat').classList.add('hidden'); $('#auth').classList.remove('hidden'); $('#auth-form').reset(); $('#rooms').replaceChildren();
-    $('#messages').replaceChildren(); renderOnline([]); $('#room-title').textContent = 'Chọn một phòng';
+    resetRoom(); $('#create-form').reset(); setAuthMode(false);
+    if (!state.socket || state.socket.readyState === WebSocket.CLOSED) connect();
   });
   connect();
 })();
