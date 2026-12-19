@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Chat Room — demo slides</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#121b30; --ink:#f3f6fc; --muted:#aab8ce; --line:#263651; --cyan:#49d7d0; --blue:#6a9cff; --coral:#ff8f78; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#070b14; color:var(--ink); font:16px/1.45 "Segoe UI",Arial,sans-serif; }
+    .deck { position:relative; width:min(100vw,177.78vh); aspect-ratio:16/9; overflow:hidden; background:var(--bg); border:1px solid #18243a; box-shadow:0 28px 100px #0008; }
+    .slide { position:absolute; inset:0; display:none; padding:7.5% 8% 8%; background:radial-gradient(ellipse at 82% 12%,#162744 0,transparent 38%),var(--bg); }
+    .slide.active { display:flex; flex-direction:column; }
+    .eyebrow { color:var(--cyan); font-size:clamp(11px,1.15vw,16px); font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h1,h2,p { margin:0; }
+    h1 { max-width:900px; margin-top:3.5%; font-size:clamp(38px,6vw,82px); line-height:1.02; letter-spacing:-.04em; }
+    h2 { max-width:1000px; margin:1.6% 0 4%; font-size:clamp(30px,4.1vw,58px); line-height:1.05; letter-spacing:-.035em; }
+    .subtitle { color:var(--muted); font-size:clamp(16px,2vw,26px); margin-top:2%; }
+    .cover-art { position:absolute; width:35%; aspect-ratio:1; right:7%; bottom:10%; border:1px solid #315070; border-radius:50%; background:radial-gradient(circle,#173255 0 22%,transparent 23%),radial-gradient(circle,#0f2039 0 45%,transparent 46%); }
+    .cover-art:before,.cover-art:after { content:""; position:absolute; border:1px solid #3a86a2; border-radius:50%; inset:13%; transform:rotate(38deg) scaleX(.55); }
+    .cover-art:after { transform:rotate(-38deg) scaleX(.55); border-color:#526aaf; }
+    .cover-node { position:absolute; width:14px; height:14px; border-radius:50%; background:var(--cyan); box-shadow:0 0 24px var(--cyan); }
+    .n1 { left:8%; top:48%; } .n2 { right:8%; top:28%; background:var(--blue); box-shadow:0 0 24px var(--blue); } .n3 { right:25%; bottom:6%; background:var(--coral); box-shadow:0 0 24px var(--coral); }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:3%; flex:1; min-height:0; }
+    .panel { background:#111a2c; border:1px solid var(--line); border-radius:16px; padding:4% 5%; }
+    .panel h3 { color:var(--cyan); font-size:clamp(17px,1.8vw,25px); margin:0 0 4%; }
+    ul,ol { margin:0; padding-left:1.2em; color:#dce5f2; font-size:clamp(16px,1.8vw,25px); }
+    li { margin:.75em 0; padding-left:.2em; }
+    .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5%; margin:1% 0 3%; }
+    .step { min-height:150px; display:flex; flex-direction:column; justify-content:space-between; padding:6%; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+    .step b { color:var(--cyan); font-size:clamp(13px,1.25vw,18px); }
+    .step span { font-size:clamp(16px,1.7vw,24px); }
+    .diagram { display:grid; grid-template-columns:1fr 1fr 1.1fr; grid-template-rows:1fr 1fr; grid-template-areas:"cli core db" "browser core services"; gap:14px; flex:1; align-items:center; }
+    .node { padding:18px 12px; text-align:center; background:var(--panel); border:1px solid #314765; border-radius:14px; font-size:clamp(15px,1.65vw,24px); }
+    .cli { grid-area:cli; } .browser { grid-area:browser; }
+    .core { grid-area:core; border-color:var(--cyan); background:#102b38; }
+    .db { grid-area:db; border-color:var(--blue); }
+    .services { grid-area:services; border-color:var(--coral); }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:2%; margin:3% 0; }
+    .metric { padding:8% 5%; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+    .metric strong { display:block; color:var(--cyan); font-size:clamp(28px,4vw,54px); letter-spacing:-.04em; }
+    .metric span { color:var(--muted); font-size:clamp(13px,1.35vw,19px); }
+    table { width:100%; border-collapse:collapse; font-size:clamp(15px,1.6vw,22px); }
+    th,td { border-bottom:1px solid var(--line); padding:1.2% 1%; text-align:left; }
+    th { color:var(--cyan); font-weight:700; }
+    td:last-child,th:last-child { text-align:right; }
+    .note { margin-top:auto; padding-top:2%; color:var(--muted); font-size:clamp(12px,1.25vw,17px); }
+    .footer { position:absolute; left:8%; right:8%; bottom:3%; display:flex; align-items:center; gap:14px; color:#8495ad; font-size:13px; }
+    .progress { height:3px; flex:1; background:#24334c; border-radius:4px; overflow:hidden; }
+    .progress i { display:block; width:0; height:100%; background:var(--cyan); transition:width .2s; }
+    .controls { position:absolute; right:8%; bottom:6.2%; display:flex; gap:8px; }
+    button { color:var(--ink); background:#17243a; border:1px solid #304763; border-radius:999px; padding:9px 16px; cursor:pointer; }
+    button:hover,button:focus-visible { border-color:var(--cyan); outline:none; }
+    .counter { min-width:42px; text-align:center; padding-top:8px; color:var(--muted); }
+    a { color:var(--cyan); }
+    @media (max-width:700px) { .slide { padding:7% 6% 12%; } .cols { gap:2%; } .step { min-height:100px; } .footer { left:6%; right:6%; } .controls { right:6%; bottom:6%; } }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Smart Chat Room presentation">
+    <section class="slide active" aria-label="Slide 1 of 6">
+      <div class="eyebrow">Network Programming · 2026</div>
+      <h1>Smart Chat<br>Room</h1>
+      <p class="subtitle">Real-time messaging over TCP and WebSocket</p>
+      <p class="subtitle">Java 21 · MySQL · FastAPI</p>
+      <div class="cover-art" aria-hidden="true"><i class="cover-node n1"></i><i class="cover-node n2"></i><i class="cover-node n3"></i></div>
+      <p class="note">Project report and validation notes are in <a href="REPORT.md">REPORT.md</a>.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 2 of 6">
+      <div class="eyebrow">Architecture</div>
+      <h2>TCP and WebSocket use one chat core</h2>
+      <div class="diagram" role="img" aria-label="CLI and browser connect to the shared core. The core connects to MySQL, FastAPI and UDP monitor.">
+        <div class="node cli">Java CLI<br>TCP / NDJSON</div>
+        <div class="node core">Shared<br><b>ChatService</b></div>
+        <div class="node db">MySQL<br>History and audit</div>
+        <div class="node browser">Browser<br>WebSocket</div>
+        <div class="node services">FastAPI moderation<br>UDP heartbeat monitor</div>
+      </div>
+      <p class="note">Both transports reuse authentication, membership checks and persistence rules.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 3 of 6">
+      <div class="eyebrow">Message flow</div>
+      <h2>The server commits a message before it sends success</h2>
+      <div class="flow">
+        <div class="step"><b>01 · Validate</b><span>Session, room, size and rate</span></div>
+        <div class="step"><b>02 · Moderate</b><span>Async FastAPI inference</span></div>
+        <div class="step"><b>03 · Persist</b><span>Store status and source</span></div>
+        <div class="step"><b>04 · Respond</b><span>ACK and broadcast, or block</span></div>
+      </div>
+      <div class="cols">
+        <div class="panel"><h3>Accepted</h3><ul><li>Saved as `ACCEPTED/ML`</li><li>ACK follows the database commit</li><li>Room members receive one event</li></ul></div>
+        <div class="panel"><h3>Blocked</h3><ul><li>Saved as an audit row</li><li>Sender receives `MESSAGE_BLOCKED`</li><li>HISTORY omits the row</li></ul></div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 4 of 6">
+      <div class="eyebrow">Moderation model</div>
+      <h2>English test set F1 reached 0.7688</h2>
+      <div class="metrics">
+        <div class="metric"><strong>0.9578</strong><span>Accuracy</span></div>
+        <div class="metric"><strong>0.8085</strong><span>Precision</span></div>
+        <div class="metric"><strong>0.7328</strong><span>Recall</span></div>
+        <div class="metric"><strong>0.7688</strong><span>F1</span></div>
+      </div>
+      <div class="cols">
+        <div class="panel"><h3>Pipeline</h3><p>TF-IDF word n-grams feed Logistic Regression. Validation selected threshold 0.693553.</p></div>
+        <div class="panel"><h3>Live smoke</h3><p>Clean sample was `ACCEPTED/ML`. Toxic sample was `BLOCKED/ML` and absent from HISTORY.</p></div>
+      </div>
+      <p class="note">Evaluation describes the held-out Jigsaw English corpus. It does not establish Vietnamese performance. Source: `ai-service/metrics.json`.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 5 of 6">
+      <div class="eyebrow">Loopback load smoke</div>
+      <h2>All 50 clients returned PONG in the largest wave</h2>
+      <table>
+        <thead><tr><th>Concurrent clients</th><th>Successful replies</th><th>p50</th><th>p95</th></tr></thead>
+        <tbody>
+          <tr><td>5</td><td>5/5</td><td>20.74 ms</td><td>23.92 ms</td></tr>
+          <tr><td>10</td><td>10/10</td><td>17.47 ms</td><td>26.66 ms</td></tr>
+          <tr><td>20</td><td>20/20</td><td>23.57 ms</td><td>33.20 ms</td></tr>
+          <tr><td>50</td><td>50/50</td><td>36.98 ms</td><td>55.55 ms</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Latest of two Windows loopback runs, Java 21.0.5. PING/PONG only. It excludes chat, WebSocket, MySQL and AI work.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 6 of 6">
+      <div class="eyebrow">Verification limits</div>
+      <h2>Some host-level checks still need another environment</h2>
+      <div class="cols">
+        <div class="panel"><h3>Verified</h3><ul><li>Java server restart retained accepted HISTORY</li><li>Monitor reported silence at 15 seconds</li><li>Queue overflow closed the slow client</li></ul></div>
+        <div class="panel"><h3>Pending</h3><ul><li>Browser visual and reconnect check</li><li>MySQL service restart and outage</li><li>Second LAN host, packet capture and MP4</li></ul></div>
+      </div>
+      <p class="note">A test suite pass does not replace a manual browser, LAN or service restart check. See <a href="REPORT.md">REPORT.md</a> for evidence and limits.</p>
+    </section>
+
+    <div class="footer"><span>SMART CHAT ROOM</span><div class="progress" aria-hidden="true"><i></i></div><span class="counter" aria-live="polite">1 / 6</span></div>
+    <div class="controls"><button type="button" class="prev" aria-label="Previous slide">←</button><button type="button" class="next" aria-label="Next slide">Next</button></div>
+  </main>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const counter = document.querySelector('.counter');
+      const progress = document.querySelector('.progress i');
+      let current = 0;
+      const show = (index) => {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => { slide.classList.toggle('active', i === current); slide.setAttribute('aria-hidden', String(i !== current)); });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      };
+      document.querySelector('.prev').addEventListener('click', () => show(current - 1));
+      document.querySelector('.next').addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', (event) => {
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
